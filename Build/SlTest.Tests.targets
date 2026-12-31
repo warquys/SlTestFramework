@@ -1,0 +1,83 @@
+<Project>
+  <!--
+    A test project: the references to the game, and the settings of the server written next to the test DLL.
+    The game runs the .NET Framework build. On Linux, dotnet test cannot: the project then also targets a recent .NET
+    (TargetFrameworks net48;net10.0), whose build only finds the tests and shows their results.
+    In the csproj:
+      <ProjectReference Include="..\MyPlugin\MyPlugin.csproj" SlTestPlugin="true" />   the plugin under test (LabAPI)
+      <SlTestPlugin Include="..." /> <SlTestDependency Include="lib\*.dll" />          other plugins, and DLLs they need
+      <SlTestServerData Include="ServerData" />                                        folder copied over "SCP Secret Laboratory"
+      <SlTestClientMod Include="..." /> <SlTestDisabledClientMod Include="Name.dll" /> mods of the real client
+      SlTestShowServer (property)                                                      the server has a window
+      SlTestUseClient, SlTestShowClient, SlTestClientPort (properties)                 start the real client, with a window, on a
+                                                                                       server with this port (7778)
+  -->
+  <PropertyGroup>
+    <SlTestIsGameBuild Condition="'$([MSBuild]::GetTargetFrameworkIdentifier($(TargetFramework)))' == '.NETFramework'">true</SlTestIsGameBuild>
+    <SlTestGameFramework Condition="'$(SlTestGameFramework)' == ''">net48</SlTestGameFramework>
+    <SlTestGameFramework Condition="'$(SlTestIsGameBuild)' == 'true'">$(TargetFramework)</SlTestGameFramework>
+    <!-- "Resolved using .NET Framework": a plugin has no other build. -->
+    <NoWarn>$(NoWarn);NU1702</NoWarn>
+    <!-- One of the two builds, not the same tests twice. -->
+    <IsTestProject Condition="'$(OS)' == 'Windows_NT' and '$(SlTestIsGameBuild)' != 'true'">false</IsTestProject>
+    <IsTestProject Condition="'$(OS)' != 'Windows_NT' and '$(SlTestIsGameBuild)' == 'true'">false</IsTestProject>
+    <!-- The test process reads the types of the tests, it never runs the game. -->
+    <SlTestCopyGame>true</SlTestCopyGame>
+    <!-- The DLLs of the game are 64-bit, and so is a test process. PlatformTarget would come too late from a package. -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <!-- For the code coverage of the plugins. -->
+    <RunSettingsFilePath Condition="'$(RunSettingsFilePath)' == ''">$(MSBuildThisFileDirectory)SlTest.runsettings</RunSettingsFilePath>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)SlTest.Server.targets" />
+  <!-- The game is built for netstandard 2.1, whose facade only works in Mono: the test process reads the same types from the 2.0 one. -->
+  <Target Name="KeepNetFrameworkFacade" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'netstandard'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RedirectNetStandard" AfterTargets="GenerateBindingRedirects" Condition="Exists('$(_GenerateBindingRedirectsIntermediateAppConfig)')">
+    <XmlPoke XmlInputPath="$(_GenerateBindingRedirectsIntermediateAppConfig)" Value="2.0.0.0"
+             Namespaces="&lt;Namespace Prefix='a' Uri='urn:schemas-microsoft-com:asm.v1' /&gt;"
+             Query="//a:dependentAssembly[a:assemblyIdentity/@name='netstandard']/a:bindingRedirect/@newVersion" />
+  </Target>
+  <!-- Next to the tests, where a code coverage tool instruments them. The others are there already, as references. -->
+  <Target Name="CopySlTestLibraries" AfterTargets="CopyFilesToOutputDirectory">
+    <ItemGroup>
+      <_SlTestLibrary Include="@(SlTestPlugin->'%(FullPath)');@(SlTestClientMod->'%(FullPath)')" />
+      <_SlTestLibrary Include="@(_SlTestLibrary->'%(RootDir)%(Directory)%(Filename).pdb')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SlTestLibrary)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('%(FullPath)')" />
+  </Target>
+  <Target Name="WriteSlTestSettings" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_SlTestFramework Include="@(ReferencePath->'%(FullPath)')" Condition="'%(Filename)' == 'SlTest.Framework'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_SlTestFramework>@(_SlTestFramework)</_SlTestFramework>
+      <_SlTestDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(OutDir)'))</_SlTestDirectory>
+      <_SlTestDirectory Condition="$([System.IO.Path]::IsPathRooted('$(OutDir)'))">$(OutDir)</_SlTestDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SlTestLine Include="Tests=$(_SlTestDirectory.Replace('$(TargetFramework)', '$(SlTestGameFramework)'))$(TargetName).dll" />
+      <_SlTestLine Include="Server=$([System.IO.Path]::GetFullPath('$(SlTestServerDir)'))" />
+      <_SlTestLine Include="Anomaly=$([System.IO.Path]::GetFullPath('$(SlTestAnomalyDir)'))" />
+      <_SlTestLine Include="Home=$([System.IO.Path]::GetFullPath('$(SlTestHome)'))" />
+      <_SlTestLine Include="ClientPort=$(SlTestClientPort)" />
+      <_SlTestLine Include="Client=$(SlTestClientDir)" />
+      <_SlTestLine Include="UseClient=$(SlTestUseClient)" />
+      <_SlTestLine Include="ShowClient=$(SlTestShowClient)" />
+      <_SlTestLine Include="ShowServer=$(SlTestShowServer)" />
+      <_SlTestLine Include="Framework=$(_SlTestFramework.Replace('net8.0', 'net48'))" />
+      <_SlTestLine Include="Plugin=%(ReferencePath.FullPath)" Condition="'%(ReferencePath.SlTestPlugin)' == 'true'" />
+      <_SlTestLine Include="@(SlTestPlugin->'Plugin=%(FullPath)')" />
+      <_SlTestLine Include="@(SlTestDependency->'Dependency=%(FullPath)')" />
+      <_SlTestLine Include="@(SlTestServerData->'ServerData=%(FullPath)')" />
+      <_SlTestLine Include="ClientMod=$([System.IO.Path]::GetFullPath('$(SlTestClientLibrary)'))" />
+      <_SlTestLine Include="@(SlTestClientMod->'ClientMod=%(FullPath)')" />
+      <_SlTestLine Include="@(SlTestDisabledClientMod->'DisabledClientMod=%(Identity)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(OutDir)$(TargetName).sltest" Lines="@(_SlTestLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>

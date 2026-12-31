@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- An ordinary LabAPI plugin: it knows nothing of its tests. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>12</LangVersion>
+  </PropertyGroup>
+  <Import Project="..\..\Build\SlTest.Paths.targets" />
+  <ItemGroup>
+    <Reference Include="LabApi" HintPath="$(SlTestManagedDir)\LabApi.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(SlTestManagedDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Mirror" HintPath="$(SlTestManagedDir)\Mirror.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(SlTestManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

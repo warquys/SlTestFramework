@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Starts the server and sends it the tests. Shared by the adapters (NUnit, xUnit, MSTest) and the sltest tool. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>SlTest.Runner</AssemblyName>
+    <RootNamespace>SlTest.Runner</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>ScpSlModdedTestFramework.Runner</PackageId>
+    <Description>Starts an SCP: Secret Laboratory server and runs tests in it. Used by the NUnit, xUnit and MSTest packages of ScpSlModdedTestFramework.</Description>
+    <PackageTags>scpsl;scp-secret-laboratory;testing</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="sltest" />
+    <Compile Include="..\Shared\SessionCleanup.cs" Link="SessionCleanup.cs" />
+    <Compile Include="..\Shared\SessionProtocol.cs" Link="SessionProtocol.cs" />
+  </ItemGroup>
+</Project>

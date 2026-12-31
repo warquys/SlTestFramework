@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BenchmarkDotNet inside the test server. Apart from the framework, so that other test DLLs do not carry its dependencies. -->
+  <PropertyGroup>
+    <!-- net8.0: for the test process, on Linux. The server always runs the net48 build. -->
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <LangVersion>12</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>SlTest.Benchmarks</AssemblyName>
+    <RootNamespace>SlTest</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>ScpSlModdedTestFramework.Benchmarks</PackageId>
+    <Description>BenchmarkDotNet inside a real SCP: Secret Laboratory server, for the tests of ScpSlModdedTestFramework.</Description>
+    <PackageTags>scpsl;scp-secret-laboratory;labapi;benchmark;benchmarkdotnet</PackageTags>
+  </PropertyGroup>
+  <Import Project="..\Build\SlTest.Server.targets" />
+  <ItemGroup>
+    <ProjectReference Include="..\Server\SlTest.Framework.csproj" Private="false" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
+    <!-- The version BenchmarkDotNet asks for has a known vulnerability. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+  </ItemGroup>
+</Project>

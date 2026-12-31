@@ -1,0 +1,9 @@
+<Project>
+  <!-- .NET 6: a client mod that adds [ClientCheck] methods. Any other: tests. -->
+  <PropertyGroup>
+    <SlTestIsClientMod Condition="'$([MSBuild]::GetTargetFrameworkIdentifier($(TargetFramework)))' == '.NETCoreApp' and '$([MSBuild]::GetTargetFrameworkVersion($(TargetFramework)))' == '6.0'">true</SlTestIsClientMod>
+    <SlTestClientLibrary Condition="'$(SlTestClientLibrary)' == ''">$(MSBuildThisFileDirectory)../lib/net6.0/SlTest.Client.dll</SlTestClientLibrary>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)SlTest.Client.targets" Condition="'$(TargetFramework)' != '' and '$(SlTestIsClientMod)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)SlTest.Tests.targets" Condition="'$(TargetFramework)' != '' and '$(SlTestIsClientMod)' != 'true'" />
+</Project>

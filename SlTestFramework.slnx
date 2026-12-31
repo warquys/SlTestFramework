@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="README.md" />
+    <File Path="action.yml" />
+    <File Path="Docker/Dockerfile" />
+  </Folder>
+  <Folder Name="/Build/">
+    <File Path="Build/ScpSlModdedTestFramework.targets" />
+    <File Path="Build/SlTest.Client.targets" />
+    <File Path="Build/SlTest.Paths.targets" />
+    <File Path="Build/SlTest.Server.targets" />
+    <File Path="Build/SlTest.Tests.targets" />
+  </Folder>
+  <Folder Name="/Adapters/">
+    <Project Path="Adapters/MSTest/SlTest.MSTest.csproj" />
+    <Project Path="Adapters/NUnit/SlTest.NUnit.csproj" />
+    <Project Path="Adapters/XUnit/SlTest.XUnit.csproj" />
+  </Folder>
+  <Folder Name="/Example/">
+    <Project Path="Example/HelloPlugin/HelloPlugin.csproj" />
+    <Project Path="Example/Tests/SlTest.Example.csproj" />
+  </Folder>
+  <Project Path="Benchmarks/SlTest.Benchmarks.csproj" />
+  <Project Path="Client/SlTest.Client.csproj" />
+  <Project Path="Runner/SlTest.Runner.csproj" />
+  <Project Path="Server/SlTest.Framework.csproj" />
+  <Project Path="Tool/SlTest.Tool.csproj" />
+</Solution>

@@ -1,0 +1,27 @@
+<Project>
+  <!-- References of the code that runs in the server. SlTestCopyGame: also copied to the output. -->
+  <Import Project="$(MSBuildThisFileDirectory)SlTest.Paths.targets" />
+  <PropertyGroup>
+    <SlTestCopyGame Condition="'$(SlTestCopyGame)' == ''">false</SlTestCopyGame>
+  </PropertyGroup>
+  <ItemGroup>
+    <SlTestReference Include="Assembly-CSharp;Assembly-CSharp-firstpass;LabApi;CommandSystem.Core;Mirror;Pooling;NorthwoodLib;UnityEngine.CoreModule;UnityEngine.PhysicsModule" />
+  </ItemGroup>
+  <!-- SCP:SL 15.0: the game code left Assembly-CSharp. -->
+  <PropertyGroup Condition="Exists('$(SlTestManagedDir)/Northwood.SCPSL.dll')">
+    <DefineConstants>$(DefineConstants);SCPSL15</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(SlTestManagedDir)/Northwood.SCPSL.dll')">
+    <SlTestReference Include="Northwood.SCPSL;Northwood.UnityTools;Northwood.Versioning;DigitalDust;LiteNetLib4Mirror" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="@(SlTestReference)" HintPath="$(SlTestManagedDir)/%(Identity).dll" Private="$(SlTestCopyGame)" />
+    <Reference Include="Anomaly.Server" HintPath="$(SlTestAnomalyDir)/plugins/global/Anomaly.Server.dll" Private="$(SlTestCopyGame)" />
+    <Reference Include="Anomaly.Shared" HintPath="$(SlTestAnomalyDir)/dependencies/global/Anomaly.Shared.dll" Private="$(SlTestCopyGame)" />
+    <Reference Include="0Harmony" HintPath="$(SlTestAnomalyDir)/dependencies/global/0Harmony.dll" Private="$(SlTestCopyGame)" />
+  </ItemGroup>
+  <Target Name="CheckSlTestServer" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SlTestManagedDir)/LabApi.dll')" Text="No SCP:SL dedicated server in &quot;$(SlTestServerDir)&quot;. $(SlTestInstallHelp)" />
+    <Error Condition="!Exists('$(SlTestAnomalyDir)/plugins/global/Anomaly.Server.dll')" Text="Anomaly is missing in &quot;$(SlTestAnomalyDir)&quot;. $(SlTestInstallHelp)" />
+  </Target>
+</Project>

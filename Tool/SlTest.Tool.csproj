@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>sltest</AssemblyName>
+    <RootNamespace>SlTest.Tool</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>sltest</ToolCommandName>
+    <IsPackable>true</IsPackable>
+    <PackageId>ScpSlModdedTestFramework.Tool</PackageId>
+    <Description>Installs what ScpSlModdedTestFramework needs: an SCP: Secret Laboratory dedicated server and Anomaly (Windows, Linux).</Description>
+    <PackageTags>scpsl;scp-secret-laboratory;testing;dotnet-tool</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project>
+  <!-- References of the code that runs in the modded game (Windows). -->
+  <Import Project="$(MSBuildThisFileDirectory)SlTest.Paths.targets" />
+  <PropertyGroup>
+    <SlTestLoaderDir>$(SlTestClientDir)/MelonLoader/net6</SlTestLoaderDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Anomaly.Client.Api" HintPath="$(SlTestClientDir)/UserLibs/Anomaly.Client.Api.dll" Private="false" />
+    <Reference Include="Anomaly.Shared" HintPath="$(SlTestClientDir)/UserLibs/Anomaly.Shared.dll" Private="false" />
+    <Reference Include="BouncyCastle.Cryptography" HintPath="$(SlTestClientDir)/UserLibs/BouncyCastle.Cryptography.dll" Private="false" />
+    <Reference Include="$(SlTestClientDir)/MelonLoader/Il2CppAssemblies/*.dll" Private="false" />
+    <Reference Include="MelonLoader" HintPath="$(SlTestLoaderDir)/MelonLoader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(SlTestLoaderDir)/0Harmony.dll" Private="false" />
+    <Reference Include="Il2CppInterop.Runtime" HintPath="$(SlTestLoaderDir)/Il2CppInterop.Runtime.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckSlTestClient" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SlTestLoaderDir)/MelonLoader.dll')" Text="No modded game in &quot;$(SlTestClientDir)&quot;. Run: sltest install --client &lt;folder of the game&gt;" />
+  </Target>
+</Project>

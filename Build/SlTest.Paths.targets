@@ -1,0 +1,15 @@
+<Project>
+  <!-- Written by "sltest install" in ~/.sltest/paths.props; a property of the csproj or an environment variable wins. -->
+  <PropertyGroup>
+    <SlTestHome Condition="'$(SlTestHome)' == ''">$(SLTEST_HOME)</SlTestHome>
+    <SlTestHome Condition="'$(SlTestHome)' == '' and '$(OS)' == 'Windows_NT'">$(USERPROFILE)\.sltest</SlTestHome>
+    <SlTestHome Condition="'$(SlTestHome)' == ''">$(HOME)/.sltest</SlTestHome>
+  </PropertyGroup>
+  <Import Project="$(SlTestHome)/paths.props" Condition="Exists('$(SlTestHome)/paths.props')" />
+  <PropertyGroup>
+    <SlTestServerDir Condition="'$(SlTestServerDir)' == ''">$(SlTestHome)/server</SlTestServerDir>
+    <SlTestAnomalyDir Condition="'$(SlTestAnomalyDir)' == ''">$(SlTestHome)/anomaly</SlTestAnomalyDir>
+    <SlTestManagedDir>$(SlTestServerDir)/SCPSL_Data/Managed</SlTestManagedDir>
+    <SlTestInstallHelp>Run: dotnet tool install -g ScpSlModdedTestFramework.Tool --prerelease, then: sltest install</SlTestInstallHelp>
+  </PropertyGroup>
+</Project>

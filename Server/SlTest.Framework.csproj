@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- net8.0: for the test process, on Linux. The server always runs the net48 build. -->
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <LangVersion>12</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>SlTest.Framework</AssemblyName>
+    <RootNamespace>SlTest</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>ScpSlModdedTestFramework</PackageId>
+    <Description>Tests inside a real SCP: Secret Laboratory server, with dummies and a real modded client (LabAPI and Anomaly).</Description>
+    <PackageTags>scpsl;scp-secret-laboratory;labapi;anomaly;testing</PackageTags>
+    <!-- NU5128: the package has a DLL for net6.0, not a target of this project. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <Import Project="..\Build\SlTest.Server.targets" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="SlTest.Benchmarks" />
+    <Compile Include="..\Shared\CoverageCounters.cs" Link="CoverageCounters.cs" />
+    <Compile Include="..\Shared\TestMessages.cs" Link="TestMessages.cs" />
+    <Compile Include="..\Shared\SessionCleanup.cs" Link="SessionCleanup.cs" />
+    <Compile Include="..\Shared\SessionProtocol.cs" Link="SessionProtocol.cs" />
+  </ItemGroup>
+  <!-- The package also holds the client DLL. Built only then: a server build does not need the game. -->
+  <ItemGroup>
+    <None Include="..\Client\bin\$(Configuration)\net6.0\SlTest.Client.dll" Pack="true" PackagePath="lib\net6.0" Visible="false" />
+    <None Include="..\Client\bin\$(Configuration)\net6.0\SlTest.Client.xml" Pack="true" PackagePath="lib\net6.0" Visible="false" />
+  </ItemGroup>
+  <!-- buildTransitive: also for the projects that reference the package of a test framework. -->
+  <ItemGroup>
+    <None Include="..\Build\*" Pack="true" PackagePath="build;buildTransitive" Visible="false" />
+  </ItemGroup>
+  <Target Name="BuildClientForPackage" BeforeTargets="GenerateNuspec">
+    <MSBuild Projects="..\Client\SlTest.Client.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
+  </Target>
+</Project>

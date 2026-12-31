@@ -1,0 +1,26 @@
+<Project>
+  <!-- Also in Client/TestClient.cs and Server/FrameworkPlugin.cs, without the suffix. -->
+  <PropertyGroup>
+    <Version>0.0.1-beta</Version>
+    <Authors>VT</Authors>
+    <!-- The DLLs hold no path of the machine that built them, except the example: a failed check shows its file. -->
+    <PathMap Condition="!$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)Example'))">$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <!-- The projects that make a package say so. -->
+    <IsPackable>false</IsPackable>
+    <PackageProjectUrl>https://github.com/warquys/SlTestFramework</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/warquys/SlTestFramework.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)bin\</PackageOutputPath>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- The game is 64-bit; the packages say nothing, as their users may not. -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+  </PropertyGroup>
+  <!-- The style of .editorconfig: the build warns about what differs, dotnet format corrects it. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Without it, the build does not report unused usings. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <SlTestClientLibrary>..\..\Client\bin\$(Configuration)\net6.0\SlTest.Client.dll</SlTestClientLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NUnit" Version="4.4.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+    <ProjectReference Include="..\HelloPlugin\HelloPlugin.csproj" SlTestPlugin="true" />
+  </ItemGroup>
+  <!-- In your project: PackageReference to ScpSlModdedTestFramework.NUnit and ScpSlModdedTestFramework.Benchmarks, without the Import. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Adapters\NUnit\SlTest.NUnit.csproj" />
+    <ProjectReference Include="..\..\Benchmarks\SlTest.Benchmarks.csproj" />
+  </ItemGroup>
+  <Import Project="..\..\Build\ScpSlModdedTestFramework.targets" />
+</Project>

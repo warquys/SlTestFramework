@@ -1,0 +1,71 @@
+name: SCP:SL in-game tests
+description: Runs dotnet test with a real SCP:SL dedicated server (ScpSlModdedTestFramework). Linux runners, without the real client.
+inputs:
+  project:
+    description: The test project (or solution), from the root of your repository. Empty, the server is only installed.
+    default: ''
+  filter:
+    description: Tests to run, as in dotnet test --filter (all by default).
+    default: ''
+  coverage:
+    description: "true: also measures the code coverage of the plugins (Cobertura file, in the artifact)."
+    default: "false"
+  game-branch:
+    description: Steam branch of the dedicated server.
+    default: public
+  anomaly-version:
+    description: Release of AnomalyLabsIO/Anomaly.
+    default: 1.1.0
+  dotnet-version:
+    description: Version of the .NET SDK.
+    default: 10.0.x
+  artifact:
+    description: Name of the artifact that holds the results (trx), the log of the server and the benchmarks. Empty, no artifact.
+    default: in-game-tests
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+    # SteamCMD is a 32-bit program.
+    - name: Install the libraries of SteamCMD
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq --no-install-recommends lib32gcc-s1 lib32stdc++6 > /dev/null
+    # The server stays in the cache of your repository: never publish it, it is not yours to share.
+    - uses: actions/cache@v6
+      with:
+        path: ~/.sltest
+        key: sltest-${{ inputs.game-branch }}-${{ inputs.anomaly-version }}
+    - name: Install the server
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.game-branch }}
+        ANOMALY: ${{ inputs.anomaly-version }}
+      run: |
+        dotnet run --project "$GITHUB_ACTION_PATH/Tool" -- install --branch "$BRANCH" --anomaly "$ANOMALY"
+        server=server; if [ "$BRANCH" != public ]; then server="server-$BRANCH"; fi
+        # For the csproj of the plugin.
+        echo "SL_REFERENCES=$HOME/.sltest/$server/SCPSL_Data/Managed" >> "$GITHUB_ENV"
+    - name: Run the in-game tests
+      if: inputs.project != ''
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        FILTER: ${{ inputs.filter }}
+        COVERAGE: ${{ inputs.coverage }}
+      run: |
+        options=()
+        if [ -n "$FILTER" ]; then options+=(--filter "$FILTER"); fi
+        if [ "$COVERAGE" = true ]; then options+=(--collect "Code Coverage;Format=cobertura"); fi
+        dotnet test "$PROJECT" --logger "console;verbosity=normal" --logger trx --results-directory "$RUNNER_TEMP/sltest-results" "${options[@]}"
+    - if: always() && inputs.project != '' && inputs.artifact != ''
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact }}
+        path: |
+          ${{ runner.temp }}/sltest-results
+          **/bin/**/sltest/**
+        if-no-files-found: ignore
