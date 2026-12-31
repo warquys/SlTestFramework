@@ -55,6 +55,11 @@ public sealed class GameSession : IDisposable
                 _client = new GameClient(settings);
                 variables[SessionCleanup.ClientDirectory] = settings.Client;
             }
+            if (settings.IsCoverageBlind)
+            {
+                SessionLog.Write("the code coverage will miss the plugins and the mods. In Visual Studio: Tools > Options > Test > Code Coverage, "
+                    + "turn on \"Override .runsettings file\" and \"Enable static managed instrumentation\"");
+            }
             SessionLog.Write($"starting the server{(settings.ShowsServer ? "" : " (SLTEST_SHOW_SERVER=1 shows its console)")}");
             _server.Start(settings, variables);
             SessionLog.Write($"its log: {Path.Combine(settings.Output, "server.log")}");

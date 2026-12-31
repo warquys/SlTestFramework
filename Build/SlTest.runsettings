@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Code coverage of Visual Studio and of "dotnet test (collect Code Coverage)": instruments the DLLs on disk, before the run. By default, it
+  Code coverage of "dotnet test (collect Code Coverage)": instruments the DLLs on disk, before the run. By default, it
   only watches the test process, and the plugins run in another one. Not enabled here: it stays off until it is asked for.
 -->
 <RunSettings>

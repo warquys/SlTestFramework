@@ -8,6 +8,15 @@ The usual tools measure what the tests run **in the server and in the real clien
 | Microsoft, in a console                 | `dotnet test --collect "Code Coverage;Format=cobertura"` | Plugins, mods, tests |
 | Coverlet (package `coverlet.collector`) | `dotnet test --collect "XPlat Code Coverage"`            | Plugins, mods        |
 
+## Visual Studio
+
+To do once: in _Tools > Options > Test > Code Coverage_, turn on these two options.
+
+- _Override .runsettings file_ (_Remplacer le fichier .runsettings_)
+- _Enable static managed instrumentation_ (_Activer l'instrumentation managée statique_)
+
+Without them, Visual Studio only watches the test process: the plugins and the mods are missing or not covered. The output of the first test says so.
+
 ## What is measured
 
 - The plugins of `SlTestPlugin`, by reference or by file.
@@ -22,7 +31,7 @@ On Linux, the server runs another build of the tests than the one `dotnet test` 
 
 These tools add counters to the DLLs of the test folder just before the run. The framework gives these copies to the server and to the game, and has Coverlet's counters written after each test.
 
-The tool of Microsoft only does so with a setting: by default it watches the test process alone. The package provides that setting, through `RunSettingsFilePath`. If your project has its own `.runsettings`, add this to it:
+The tool of Microsoft only does so with a setting: by default it watches the test process alone. In Visual Studio, it is the option above. For `dotnet test`, the package provides it, through `RunSettingsFilePath`. If your project has its own `.runsettings`, add this to it, but only for `dotnet test`: Visual Studio would never start the coverage.
 
 ```xml
 <RunSettings>

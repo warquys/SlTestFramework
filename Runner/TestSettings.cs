@@ -142,6 +142,13 @@ internal sealed class TestSettings
             .Select(library => File.Exists(library.Copy) ? library.Copy : library.Path)
             .ToList();
 
+    /// <summary>
+    /// The coverage tool of Microsoft is running, but it did not touch the DLLs of the tests (it keeps the originals as .orig): it only
+    /// watches this process, not the game.
+    /// </summary>
+    public bool IsCoverageBlind
+        => Environment.GetEnvironmentVariable("CODE_COVERAGE_SESSION_NAME") != null && !Directory.EnumerateFiles(_folder, "*.dll.orig").Any();
+
     private bool IsOn(string key, string variable)
     {
         string value = Environment.GetEnvironmentVariable(variable);
