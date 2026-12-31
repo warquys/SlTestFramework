@@ -63,3 +63,7 @@ This is a beta (0.0.1), for SCP:SL 14.2.9. No game or Anomaly assembly is in the
 | `Build/` | What the package adds to a test project |
 | `action.yml`, `Docker/` | Continuous integration |
 | `Example/` | A plugin and its tests |
+
+## License
+
+[MIT](https://github.com/warquys/SlTestFramework/blob/main/LICENSE)
