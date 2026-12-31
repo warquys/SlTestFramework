@@ -2,11 +2,11 @@
 
 The usual tools measure what the tests run **in the server and in the real client**, not only in the test process: your plugins, your mods and the tests themselves.
 
-| Tool | How | Reports |
-|------|-----|---------|
-| Visual Studio | *Test > Analyze Code Coverage for All Tests* | Plugins, mods, tests |
-| Microsoft, in a console | `dotnet test --collect "Code Coverage;Format=cobertura"` | Plugins, mods, tests |
-| Coverlet (package `coverlet.collector`) | `dotnet test --collect "XPlat Code Coverage"` | Plugins, mods |
+| Tool                                    | How                                                      | Reports              |
+| --------------------------------------- | -------------------------------------------------------- | -------------------- |
+| Visual Studio                           | _Test > Analyze Code Coverage for All Tests_             | Plugins, mods, tests |
+| Microsoft, in a console                 | `dotnet test --collect "Code Coverage;Format=cobertura"` | Plugins, mods, tests |
+| Coverlet (package `coverlet.collector`) | `dotnet test --collect "XPlat Code Coverage"`            | Plugins, mods        |
 
 ## What is measured
 
