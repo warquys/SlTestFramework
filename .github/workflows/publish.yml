@@ -1,0 +1,50 @@
+# A release on GitHub sends its .nupkg files to nuget.org. They are built by hand (Doc/releasing.md): the client mod needs files of the
+# modded game, which a GitHub runner cannot have. No stored key: nuget.org trusts this file by its name (Trusted Publishing).
+name: Publish to nuget.org
+on:
+  release:
+    types: [published]
+  # To try again.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing release
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the packages of the release
+        run: gh release download "$TAG" --pattern '*.nupkg' --dir packages
+      - name: Check that they are those of this tag
+        run: |
+          commit=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          for package in packages/*.nupkg; do
+            case "$package" in
+              *".${TAG#v}.nupkg") ;;
+              *) echo "::error::$package is not version ${TAG#v}"; exit 1 ;;
+            esac
+            unzip -p "$package" '*.nuspec' | grep -q "commit=\"$commit\"" || { echo "::error::$package was not built from $TAG ($commit)"; exit 1; }
+          done
+      # The key lasts an hour.
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          # Name of the nuget.org account, if it is not the one of GitHub.
+          user: ${{ vars.NUGET_USER || github.repository_owner }}
+      - name: Publish
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push 'packages/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
