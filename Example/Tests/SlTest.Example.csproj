@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <!-- net48 for the game; on Linux, dotnet test also needs a recent .NET. -->
+    <TargetFrameworks>net48</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">net48;net10.0</TargetFrameworks>
     <LangVersion>12</LangVersion>
     <SlTestClientLibrary>..\..\Client\bin\$(Configuration)\net6.0\SlTest.Client.dll</SlTestClientLibrary>
   </PropertyGroup>

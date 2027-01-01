@@ -1,5 +1,7 @@
 # ScpSlModdedTestFramework: tests inside a real SCP:SL server
 
+[![Example](https://github.com/warquys/SlTestFramework/actions/workflows/example.yml/badge.svg?branch=main)](https://github.com/warquys/SlTestFramework/actions/workflows/example.yml)
+
 Ordinary **NUnit, xUnit v3 or MSTest** tests, whose bodies run **inside a real dedicated server**, with dummies and, if you want, with **the real modded game** that reports what the player sees. They appear one by one in the test explorer of your editor and in `dotnet test`; a failure shows the line of the test.
 
 ```csharp

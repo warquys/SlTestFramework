@@ -19,6 +19,8 @@ jobs:
           project: Tests
 ```
 
+[example.yml](https://github.com/warquys/SlTestFramework/blob/main/.github/workflows/example.yml) does it here, for the plugin of `Example/`: [its runs](https://github.com/warquys/SlTestFramework/actions/workflows/example.yml).
+
 About 3 minutes, most of it for the server to download; it is then in the cache of your repository. The artifact `in-game-tests` holds the results (trx), `server.log` and the benchmarks.
 
 | Input             | Default         | Use                                                                                               |

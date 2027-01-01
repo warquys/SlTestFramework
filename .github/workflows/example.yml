@@ -1,0 +1,20 @@
+# The tests of Example/, in a real server, on each push: what the workflow of your own plugin looks like (Doc/continuous-integration.md).
+name: Example
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # In your repository: uses: warquys/SlTestFramework@main
+      - uses: ./
+        with:
+          project: Example/Tests
