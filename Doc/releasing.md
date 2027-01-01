@@ -1,6 +1,6 @@
 # Releasing a version
 
-For the maintainers of the framework. Publishing a release on GitHub sends its packages to nuget.org (`.github/workflows/publish.yml`).
+For the maintainers of the framework. Publishing a release on GitHub sends its packages to nuget.org and to the [Packages page](https://github.com/warquys/SlTestFramework/packages) of the repository (`.github/workflows/publish.yml`). Users install them from nuget.org: GitHub asks for an account, even for public packages.
 
 The packages are built on a machine that has the server and the modded game: the client mod needs files that GitHub cannot have.
 

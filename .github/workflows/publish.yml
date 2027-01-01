@@ -1,6 +1,6 @@
-# A release on GitHub sends its .nupkg files to nuget.org. They are built by hand (Doc/releasing.md): the client mod needs files of the
+# A release on GitHub sends its .nupkg files to nuget.org and to the Packages page of the repository. They are built by hand (Doc/releasing.md): the client mod needs files of the
 # modded game, which a GitHub runner cannot have. No stored key: nuget.org trusts this file by its name (Trusted Publishing).
-name: Publish to nuget.org
+name: Publish the packages
 on:
   release:
     types: [published]
@@ -20,6 +20,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -44,7 +45,10 @@ jobs:
         with:
           # Name of the nuget.org account, if it is not the one of GitHub.
           user: ${{ vars.NUGET_USER || github.repository_owner }}
-      - name: Publish
+      - name: Publish on nuget.org
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push 'packages/*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+      # Linked to this repository by the address that the packages contain.
+      - name: Publish on GitHub Packages
+        run: dotnet nuget push 'packages/*.nupkg' --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" --api-key "$GH_TOKEN" --skip-duplicate
